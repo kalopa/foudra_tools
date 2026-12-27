@@ -13,36 +13,38 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-#
-# import-digikey: bring a DigiKey order export into Foudra.
-#
-# Reads one or more DigiKey order/cart CSV exports — either layout
-# DigiKey has used: the older upper-case quoted one, or the newer one
-# with "DigiKey Part #", a Manufacturer column and a currency sign in
-# the price; the header row says which — and, for each line:
-#
-#  1. looks the DigiKey part number up in sourcing — already mapped
-#     means the part exists; the price is refreshed;
-#  2. otherwise looks for an existing part by its canonical name, which
-#     for resistors and capacitors is derived from DigiKey's description
-#     ("RES 22K OHM 5% 1/8W AXIAL" → "Resistor 22 kΩ 5% 1/8 W", the same
-#     names the passives import used);
-#  3. otherwise creates the part, in the category the description's
-#     first word maps to (see --rule), with the manufacturer's number in
-#     the description;
-#  4. records DigiKey as a source: their part number, the unit price and
-#     currency, and a search link.
-#
-# With --po it also raises one DRAFT purchase order for the whole file,
-# so receiving the box is a click on the order page.
-#
-# Standard library only. FOUDRA_URL and FOUDRA_API_KEY in the environment,
-# as for the other tools. Idempotent; --dry-run first.
-#
-# Usage:
-#    ./import-digikey.py [--dry-run] [--supplier DIGIKEY] [--currency EUR]
-#                        [--category 101] [--rule 'RES=101' --rule 'IC=102' ...]
-#                        [--po] order1.csv order2.csv
+
+"""import-digikey: bring a DigiKey order export into Foudra.
+
+Reads one or more DigiKey order/cart CSV exports — either layout
+DigiKey has used: the older upper-case quoted one, or the newer one
+with "DigiKey Part #", a Manufacturer column and a currency sign in
+the price; the header row says which — and, for each line:
+
+ 1. looks the DigiKey part number up in sourcing — already mapped
+    means the part exists; the price is refreshed;
+ 2. otherwise looks for an existing part by its canonical name, which
+    for resistors and capacitors is derived from DigiKey's description
+    ("RES 22K OHM 5% 1/8W AXIAL" → "Resistor 22 kΩ 5% 1/8 W", the same
+    names the passives import used);
+ 3. otherwise creates the part, in the category the description's
+    first word maps to (see --rule), with the manufacturer's number in
+    the description;
+ 4. records DigiKey as a source: their part number, the unit price and
+    currency, and a search link.
+
+With --po it also raises one DRAFT purchase order for the whole file,
+so receiving the box is a click on the order page.
+
+Standard library only. FOUDRA_URL and FOUDRA_API_KEY in the environment,
+as for the other tools. Idempotent; --dry-run first.
+
+Usage:
+   ./import-digikey.py [--dry-run] [--supplier DIGIKEY] [--currency EUR]
+                       [--category 101] [--rule 'RES=101' --rule 'IC=102' ...]
+                       [--po] order1.csv order2.csv
+"""
+
 import argparse
 import csv
 import os

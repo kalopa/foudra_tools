@@ -13,30 +13,31 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-#
-# sync-prints: reconcile a directory of sliced prints with Foudra.
-#
-# For every sidecar .json that scripts/slice.sh (in the print manager
-# repo) wrote beside a .bgcode, make sure Foudra has a matching printed
-# part with the G-code named in its custom data, a BOM line for the
-# filament at the sidecar's weight, a single "Print" routing step in
-# the printer group, and the render from png/ as its image.
-#
-# Standard library only. Configuration is flags plus two environment
-# variables, the same ones the print manager uses:
-#
-#    FOUDRA_URL      https://yourcompany.foudra.com
-#    FOUDRA_API_KEY  an API key made under API keys (planner or above)
-#
-# Usage:
-#    ./sync-prints.py [--dry-run] [--gcode-dir DIR] [--png-dir DIR]
-#                     [--category 504] [--profile core-one-0.4]
-#                     [--filament 802-00000002-00] [--group 3DPRINT]
-#                     [--setup-minutes 10]
-#
-# Exit status 1 if any part in the category lacks a gcode entry (nothing
-# is touched in that case), or if anything else goes wrong.
-#
+
+"""sync-prints: reconcile a directory of sliced prints with Foudra.
+
+For every sidecar .json that scripts/slice.sh (in the print manager
+repo) wrote beside a .bgcode, make sure Foudra has a matching printed
+part with the G-code named in its custom data, a BOM line for the
+filament at the sidecar's weight, a single "Print" routing step in
+the printer group, and the render from png/ as its image.
+
+Standard library only. Configuration is flags plus two environment
+variables, the same ones the print manager uses:
+
+   FOUDRA_URL      https://yourcompany.foudra.com
+   FOUDRA_API_KEY  an API key made under API keys (planner or above)
+
+Usage:
+   ./sync-prints.py [--dry-run] [--gcode-dir DIR] [--png-dir DIR]
+                    [--category 504] [--profile core-one-0.4]
+                    [--filament 802-00000002-00] [--group 3DPRINT]
+                    [--setup-minutes 10]
+
+Exit status 1 if any part in the category lacks a gcode entry (nothing
+is touched in that case), or if anything else goes wrong.
+"""
+
 import argparse
 import json
 import os
